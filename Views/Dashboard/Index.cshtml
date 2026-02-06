@@ -1,0 +1,173 @@
+﻿@model List<roleBasedAccessGoogle.Models.Dashboard>
+
+@{
+    ViewData["Title"] = "My Dashboards";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
+
+<style>
+    body {
+        background-color: #f8f9fa;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 30px 5%;
+        background: linear-gradient(90deg, #6610f2, #8a2be2);
+        color: white;
+        border-radius: 0 0 15px 15px;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+        .dashboard-header h2 {
+            margin: 0;
+            font-weight: 700;
+            font-size: 1.8rem;
+        }
+
+    .switch-user-btn {
+        background-color: #ffffff;
+        color: #6610f2;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 25px;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+
+        .switch-user-btn:hover {
+            background-color: #e0d8ff;
+            transform: scale(1.05);
+        }
+
+    .dashboard-list {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 20px;
+        padding: 0 20px;
+        list-style: none;
+        margin: 0;
+    }
+
+    .dashboard-item {
+        background-color: #6610f2;
+        color: #fff;
+        padding: 20px 25px;
+        border-radius: 12px;
+        transition: all 0.25s ease;
+        min-width: 220px;
+        text-align: center;
+        cursor: pointer;
+        font-weight: 500;
+        box-shadow: 0 4px 10px rgba(102, 16, 242, 0.3);
+    }
+
+        .dashboard-item:hover {
+            transform: translateY(-5px);
+            background-color: #7a3ff0;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .dashboard-item i {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+    .iframe-container {
+        width: 100%;
+        margin-top: 25px;
+        display: flex;
+        justify-content: center;
+    }
+
+    iframe {
+        width: 90%;
+        border: 2px solid #6610f2;
+        border-radius: 12px;
+        background-color: #fff;
+        min-height: 600px;
+        transition: all 0.3s ease;
+    }
+
+    @@media (max-width: 768px) {
+        iframe {
+            width: 100%;
+            min-height: 500px;
+        }
+
+        .dashboard-header {
+            flex-direction: column;
+            gap: 15px;
+            text-align: center;
+        }
+
+        .switch-user-btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="dashboard-header">
+    <h2>📊 My Dashboards</h2>
+    <button class="switch-user-btn" onclick="switchUser()">
+        <i class="bi bi-arrow-repeat"></i> Switch User
+    </button>
+</div>
+
+@if (Model != null && Model.Any())
+{
+    <ul class="dashboard-list">
+        @foreach (var dashboard in Model)
+        {
+            <li class="dashboard-item" onclick="loadDashboard('@dashboard.DashboardUrl')">
+                <i class="bi bi-bar-chart-fill"></i>
+                @dashboard.DashboardName
+            </li>
+        }
+    </ul>
+
+    <div class="iframe-container">
+        <iframe id="dashboardFrame"
+                src="@(Model.FirstOrDefault()?.DashboardUrl ?? "")"
+                frameborder="0"
+                onload="resizeIframe(this)">
+        </iframe>
+    </div>
+}
+else
+{
+    <p class="text-center text-muted mt-4">No dashboards assigned.</p>
+}
+
+<script>
+    function loadDashboard(url) {
+        const iframe = document.getElementById('dashboardFrame');
+        iframe.src = url;
+    }
+
+    function resizeIframe(iframe) {
+        try {
+            const doc = iframe.contentDocument || iframe.contentWindow.document;
+            if (doc && doc.body) {
+                iframe.style.height = doc.body.scrollHeight + 'px';
+            } else {
+                iframe.style.height = '800px';
+            }
+        } catch (e) {
+            iframe.style.height = '800px';
+        }
+    }
+
+    function switchUser() {
+        window.location.href = '/Account/Logout';
+    }
+</script>
